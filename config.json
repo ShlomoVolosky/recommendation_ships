@@ -1,0 +1,32 @@
+{
+  "app": {
+    "secret_key": "change-me",
+    "auth_users": {
+      "sagi_r@malam.com": "Ichilov!2024",
+      "jordan_sh@malam.com": "Ichilov!!2024",
+      "yaniv_me@malam.com": "Ichilov!!!2024",
+      "shlomo_v@malam.com": "Ichilov@2024",
+      "michaeltr@tlvmc.gov.il": "Ichilov!@2024",
+      "erezb@tlvmc.gov.il": "Ichilov@!2024"
+    },
+    "max_upload_mb": 50
+  },
+  "data": {
+    "data_dir": "data_models",
+    "air_data_csv": "air_ready_fritz_data.csv",
+    "ocean_data_csv": "ocean_ready_fritz_data.csv",
+    "air_model_path": "air_ready_fritz_model.h5",
+    "ocean_model_path": "ocean_ready_fritz_model.h5"
+  },
+  "cleaning": {
+    "rename_columns": {},
+    "drop_columns": [],
+    "date_columns": ["ETD Date"],
+    "route_column": "ROUTES",
+    "direct_column": "DIRECT"
+  },
+  "airflow": {
+    "postgres_conn_id": "shipments_db",
+    "output_path": "data/processed/shipments.parquet"
+  }
+}

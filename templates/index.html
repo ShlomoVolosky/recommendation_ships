@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Ichilov Multiple-File ChatApp</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 24px; }
+      h1 { color: #c00; text-align: center; }
+      h2 { color: #0a0; }
+      .flash { padding: 8px 12px; margin-bottom: 12px; border-radius: 4px; }
+      .flash.success { background: #e6f7e6; }
+      .flash.error { background: #fde8e8; }
+      .container { max-width: 1000px; margin: 0 auto; }
+      .card { border: 1px solid #ddd; padding: 16px; border-radius: 6px; margin-bottom: 16px; }
+      .messages { display: flex; flex-direction: column; gap: 12px; }
+      .message { padding: 10px 12px; border-radius: 6px; }
+      .message.user { background: #f5f5f5; }
+      .message.assistant { background: #eef6ff; }
+      .message img { max-width: 100%; height: auto; }
+      .row { display: flex; gap: 16px; flex-wrap: wrap; }
+      .row > form { flex: 1; }
+      label { display: block; margin-bottom: 6px; }
+      input[type="text"], input[type="password"] { width: 100%; padding: 8px; margin-bottom: 10px; }
+      button { padding: 8px 12px; }
+      .muted { color: #666; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h1>Ichilov's Multiple-File ChatApp</h1>
+      <h2>Built for All Data Analysis and Visualizations</h2>
+
+      {% with flashes = get_flashed_messages(with_categories=true) %}
+        {% if flashes %}
+          {% for category, message in flashes %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% if not authenticated %}
+        <div class="card">
+          <h3>Login</h3>
+          <form method="post" action="{{ url_for('login') }}">
+            <label for="username">Username</label>
+            <input id="username" name="username" type="text" />
+            <label for="password">Password</label>
+            <input id="password" name="password" type="password" />
+            <button type="submit">Login</button>
+          </form>
+        </div>
+      {% else %}
+        <div class="card">
+          <div class="row">
+            <div>
+              <strong>Logged in as:</strong> {{ user }}
+            </div>
+            <div>
+              <a href="{{ url_for('logout') }}">Logout</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Upload Data</h3>
+          <p class="muted">Current file: {{ current_file or "None" }}</p>
+          <form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+            <input name="file" type="file" />
+            <button type="submit">Upload</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h3>Chat</h3>
+          <form method="post" action="{{ url_for('chat') }}">
+            <label for="api_key">OpenAI API Key</label>
+            <input id="api_key" name="api_key" type="password" />
+            <label for="prompt">Prompt</label>
+            <input id="prompt" name="prompt" type="text" />
+            <button type="submit">Send</button>
+          </form>
+          <div class="row" style="margin-top: 12px;">
+            <form method="get" action="{{ url_for('download_history') }}">
+              <button type="submit">Download Chat History</button>
+            </form>
+            <form method="post" action="{{ url_for('clear_chat') }}">
+              <button type="submit">Clear Chat</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Messages</h3>
+          <div class="messages">
+            {% for message in messages %}
+              <div class="message {{ message.role }}">
+                <strong>{{ "User" if message.role == "user" else "Assistant" }}:</strong>
+                {% if message.type == "image" %}
+                  <div><img src="data:image/png;base64,{{ message.content }}" alt="chart" /></div>
+                {% elif message.type == "table" %}
+                  <div>{{ message.content | safe }}</div>
+                {% else %}
+                  <div {% if message.rtl %}dir="rtl"{% endif %}>{{ message.content }}</div>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </body>
+</html>
